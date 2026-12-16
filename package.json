@@ -17,7 +17,7 @@
   ],
   "devDependencies": {
     "@types/jest": "30.0.0",
-    "@types/node": "^22.0.0",
+    "@types/node": "^26.0.0",
     "jest": "30.5.2",
     "lerna": "^9.0.7",
     "prettier": "2.8.8",
