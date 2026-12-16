@@ -17,7 +17,7 @@ services:
     build:
       context: .
       args:
-        NODE_IMAGE: "node:${NODE_VERSION:-18}-alpine"
+        NODE_IMAGE: "node:${NODE_VERSION:-22}-alpine"
     environment:
       PGHOST: db
       PGUSER: postgres

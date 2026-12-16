@@ -165,7 +165,7 @@ function Hi(password: Buffer, saltBytes: Buffer, iterations: number) {
     password,
     Buffer.concat([saltBytes, Buffer.from([0, 0, 0, 1])]),
   );
-  let ui = ui1;
+  let ui: Buffer = ui1;
   for (let i = 0; i < iterations - 1; i++) {
     ui1 = createHMAC(password, ui1);
     ui = xorBuffers(ui, ui1);

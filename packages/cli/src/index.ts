@@ -40,7 +40,7 @@ export class WorkerPool {
 
   public async run<T>(opts: T, functionName: string) {
     try {
-      return this.pool.run(opts, { name: functionName });
+      return await this.pool.run(opts, { name: functionName });
     } catch (err) {
       if (err instanceof Error) {
         const isWorkerTermination = err.message === 'Terminating worker thread';
@@ -85,7 +85,7 @@ async function main(
         config,
         transform,
       );
-      return transformer.start(isWatchMode);
+      return transformer.start(isWatchMode, fileOverride);
     }
   };
 
@@ -150,14 +150,18 @@ if (isWatchMode && fileOverride) {
 }
 
 try {
-  chokidar.watch(configPath, {}).on('change', () => {
-    console.log('Config file changed. Exiting.');
-    process.exit();
-  });
+  if (isWatchMode) {
+    chokidar.watch(configPath, {}).on('change', () => {
+      console.log('Config file changed. Exiting.');
+      process.exit();
+    });
+  }
   const config = parseConfig(configPath, connectionUri);
-  main(config, isWatchMode || false, fileOverride).catch((e) =>
-    debug('error in main: %o', e.message),
-  );
+  main(config, isWatchMode || false, fileOverride).catch((e) => {
+    debug('error in main: %o', e);
+    console.error(`Error: ${e?.message ?? e}`);
+    process.exit(1);
+  });
 } catch (e) {
   console.error('Failed to parse config file:');
   console.error((e as any).message);
