@@ -20,6 +20,7 @@
   "rulesDirectory": [],
   "linterOptions": {
     "exclude": [
+      "packages/*/lib/**",
       "**/*types.ts",
       "**/*Lexer.ts",
       "**/*Parser.ts",

@@ -13,7 +13,10 @@ function feed(queue: AsyncQueue, bytes: Buffer): void {
 }
 
 // Resolves true if `promise` settles within `ms`, false otherwise (i.e. a hang).
-function resolvesWithin(promise: Promise<unknown>, ms: number): Promise<boolean> {
+function resolvesWithin(
+  promise: Promise<unknown>,
+  ms: number,
+): Promise<boolean> {
   return Promise.race([
     promise.then(() => true),
     new Promise<boolean>((resolve) => setTimeout(() => resolve(false), ms)),
