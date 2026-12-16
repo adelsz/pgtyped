@@ -1,21 +1,52 @@
 name: Release
 
+# Run from the Actions tab (or `gh workflow run release.yaml -f bump=patch`).
+# Bumps versions, tags, publishes changed packages to npm and creates a GitHub release.
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Version bump ("none" republishes the current versions, e.g. to retry a failed publish)'
+        type: choice
+        required: true
+        default: patch
+        options:
+          - patch
+          - minor
+          - major
+          - none
+      dry_run:
+        description: 'Build and test only; do not push, publish or create a release'
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write # push the version commit and tag, create the GitHub release
+  id-token: write # npm trusted publishing (OIDC) and provenance
 
 jobs:
   release:
+    name: Release (${{ inputs.bump }}${{ inputs.dry_run && ', dry run' || '' }})
     runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/master'
     env:
+      BUMP: ${{ inputs.bump }}
+      DRY_RUN: ${{ inputs.dry_run }}
+      GH_TOKEN: ${{ github.token }}
+      # Fallback for when npm trusted publishing is not configured for a package
       NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # lerna needs tags and history to detect changed packages
       - name: Use Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
           registry-url: 'https://registry.npmjs.org'
       - run: npm ci
@@ -23,5 +54,31 @@ jobs:
         run: npm run build
       - name: Run tests
         run: npm test
+        env:
+          NODE_VERSION: '24'
+
+      - name: Show changed packages
+        run: npx lerna changed --long || echo "No changed packages since the last release"
+
+      - name: Bump versions and tag
+        if: env.BUMP != 'none' && env.DRY_RUN != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npx lerna version "$BUMP" --yes
+
       - name: Publish to NPM
-        run: npx lerna publish from-git --yes
+        if: env.DRY_RUN != 'true'
+        # from-package publishes every package version that is not on the registry yet,
+        # so re-running after a partial failure is safe
+        run: npx lerna publish from-package --yes
+
+      - name: Create GitHub release
+        if: env.DRY_RUN != 'true'
+        run: |
+          tag="v$(node -p "require('./lerna.json').version")"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists"
+          else
+            gh release create "$tag" --verify-tag --generate-notes
+          fi
