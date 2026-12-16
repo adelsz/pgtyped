@@ -75,3 +75,15 @@ All the targets are run in a Docker container, with a Postgres database running 
 The definitions of each of these targets and the DB service can be found in the `packages/example/docker-compose.yml` file.
 
 The database is initialized with the `sql/schema.sql` file.
+
+## Releasing
+
+Releases are cut by maintainers with the [Release workflow](.github/workflows/release.yaml):
+
+1. Open **Actions → Release → Run workflow** on `master` (or run `gh workflow run release.yaml -f bump=patch`).
+2. Pick the version bump: `patch`, `minor` or `major`.
+
+The workflow builds and tests, bumps the changed packages, pushes the version commit and `vX.Y.Z` tag, publishes to npm and creates a GitHub release with generated notes.
+
+- Tick **dry_run** to build, test and list the changed packages without publishing anything.
+- If publishing fails part-way, re-run with `bump: none`. It publishes only the package versions missing from npm.
