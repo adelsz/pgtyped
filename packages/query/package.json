@@ -36,7 +36,7 @@
   "dependencies": {
     "@pgtyped/runtime": "^2.5.0",
     "@pgtyped/wire": "^2.5.0",
-    "chalk": "^4.1.0",
+    "chalk": "^6.0.0",
     "debug": "^4.1.1"
   },
   "devDependencies": {
