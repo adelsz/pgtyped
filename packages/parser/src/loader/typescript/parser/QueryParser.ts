@@ -29,17 +29,23 @@ import { QueryParserVisitor } from "./QueryParserVisitor.js";
 
 export class QueryParser extends Parser {
 	public static readonly ID = 1;
-	public static readonly SINGULAR_PARAM_MARK = 2;
-	public static readonly PLURAL_PARAM_MARK = 3;
-	public static readonly COMMA = 4;
-	public static readonly OB = 5;
-	public static readonly CB = 6;
-	public static readonly WORD = 7;
-	public static readonly REQUIRED_MARK = 8;
-	public static readonly SPECIAL = 9;
-	public static readonly EOF_STATEMENT = 10;
-	public static readonly WSL = 11;
-	public static readonly STRING = 12;
+	public static readonly LINE_COMMENT = 2;
+	public static readonly OPEN_COMMENT = 3;
+	public static readonly SINGULAR_PARAM_MARK = 4;
+	public static readonly PLURAL_PARAM_MARK = 5;
+	public static readonly COMMA = 6;
+	public static readonly OB = 7;
+	public static readonly CB = 8;
+	public static readonly WORD = 9;
+	public static readonly REQUIRED_MARK = 10;
+	public static readonly SPECIAL = 11;
+	public static readonly EOF_STATEMENT = 12;
+	public static readonly WSL = 13;
+	public static readonly STRING = 14;
+	public static readonly NESTED_OPEN_COMMENT = 15;
+	public static readonly COMMENT_CLOSE = 16;
+	public static readonly NESTED_CLOSE_COMMENT = 17;
+	public static readonly COMMENT_TEXT = 18;
 	public static readonly RULE_input = 0;
 	public static readonly RULE_query = 1;
 	public static readonly RULE_param = 2;
@@ -58,13 +64,14 @@ export class QueryParser extends Parser {
 	];
 
 	private static readonly _LITERAL_NAMES: Array<string | undefined> = [
-		undefined, undefined, "'$'", "'$$'", "','", "'('", "')'", undefined, "'!'", 
-		undefined, "';'",
+		undefined, undefined, undefined, undefined, "'$'", "'$$'", "','", "'('", 
+		"')'", undefined, "'!'", undefined, "';'", undefined, undefined, "'/*'",
 	];
 	private static readonly _SYMBOLIC_NAMES: Array<string | undefined> = [
-		undefined, "ID", "SINGULAR_PARAM_MARK", "PLURAL_PARAM_MARK", "COMMA", 
-		"OB", "CB", "WORD", "REQUIRED_MARK", "SPECIAL", "EOF_STATEMENT", "WSL", 
-		"STRING",
+		undefined, "ID", "LINE_COMMENT", "OPEN_COMMENT", "SINGULAR_PARAM_MARK", 
+		"PLURAL_PARAM_MARK", "COMMA", "OB", "CB", "WORD", "REQUIRED_MARK", "SPECIAL", 
+		"EOF_STATEMENT", "WSL", "STRING", "NESTED_OPEN_COMMENT", "COMMENT_CLOSE", 
+		"NESTED_CLOSE_COMMENT", "COMMENT_TEXT",
 	];
 	public static readonly VOCABULARY: Vocabulary = new VocabularyImpl(QueryParser._LITERAL_NAMES, QueryParser._SYMBOLIC_NAMES, []);
 
@@ -151,7 +158,7 @@ export class QueryParser extends Parser {
 				this.state = 31;
 				this._errHandler.sync(this);
 				_la = this._input.LA(1);
-			} while ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << QueryParser.ID) | (1 << QueryParser.COMMA) | (1 << QueryParser.OB) | (1 << QueryParser.CB) | (1 << QueryParser.WORD) | (1 << QueryParser.REQUIRED_MARK) | (1 << QueryParser.SPECIAL) | (1 << QueryParser.STRING))) !== 0));
+			} while ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << QueryParser.ID) | (1 << QueryParser.LINE_COMMENT) | (1 << QueryParser.OPEN_COMMENT) | (1 << QueryParser.COMMA) | (1 << QueryParser.OB) | (1 << QueryParser.CB) | (1 << QueryParser.WORD) | (1 << QueryParser.REQUIRED_MARK) | (1 << QueryParser.SPECIAL) | (1 << QueryParser.STRING) | (1 << QueryParser.NESTED_OPEN_COMMENT) | (1 << QueryParser.COMMENT_CLOSE) | (1 << QueryParser.NESTED_CLOSE_COMMENT) | (1 << QueryParser.COMMENT_TEXT))) !== 0));
 			this.state = 42;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
@@ -163,7 +170,7 @@ export class QueryParser extends Parser {
 				this.state = 37;
 				this._errHandler.sync(this);
 				_la = this._input.LA(1);
-				while ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << QueryParser.ID) | (1 << QueryParser.COMMA) | (1 << QueryParser.OB) | (1 << QueryParser.CB) | (1 << QueryParser.WORD) | (1 << QueryParser.REQUIRED_MARK) | (1 << QueryParser.SPECIAL) | (1 << QueryParser.STRING))) !== 0)) {
+				while ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << QueryParser.ID) | (1 << QueryParser.LINE_COMMENT) | (1 << QueryParser.OPEN_COMMENT) | (1 << QueryParser.COMMA) | (1 << QueryParser.OB) | (1 << QueryParser.CB) | (1 << QueryParser.WORD) | (1 << QueryParser.REQUIRED_MARK) | (1 << QueryParser.SPECIAL) | (1 << QueryParser.STRING) | (1 << QueryParser.NESTED_OPEN_COMMENT) | (1 << QueryParser.COMMENT_CLOSE) | (1 << QueryParser.NESTED_CLOSE_COMMENT) | (1 << QueryParser.COMMENT_TEXT))) !== 0)) {
 					{
 					{
 					this.state = 34;
@@ -270,7 +277,7 @@ export class QueryParser extends Parser {
 					{
 					this.state = 51;
 					_la = this._input.LA(1);
-					if (!((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << QueryParser.ID) | (1 << QueryParser.COMMA) | (1 << QueryParser.OB) | (1 << QueryParser.CB) | (1 << QueryParser.WORD) | (1 << QueryParser.REQUIRED_MARK) | (1 << QueryParser.SPECIAL) | (1 << QueryParser.STRING))) !== 0))) {
+					if (!((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << QueryParser.ID) | (1 << QueryParser.LINE_COMMENT) | (1 << QueryParser.OPEN_COMMENT) | (1 << QueryParser.COMMA) | (1 << QueryParser.OB) | (1 << QueryParser.CB) | (1 << QueryParser.WORD) | (1 << QueryParser.REQUIRED_MARK) | (1 << QueryParser.SPECIAL) | (1 << QueryParser.STRING) | (1 << QueryParser.NESTED_OPEN_COMMENT) | (1 << QueryParser.COMMENT_CLOSE) | (1 << QueryParser.NESTED_CLOSE_COMMENT) | (1 << QueryParser.COMMENT_TEXT))) !== 0))) {
 					this._errHandler.recoverInline(this);
 					} else {
 						if (this._input.LA(1) === Token.EOF) {
@@ -584,7 +591,7 @@ export class QueryParser extends Parser {
 	}
 
 	public static readonly _serializedATN: string =
-		"\x03\uC91D\uCABA\u058D\uAFBA\u4F53\u0607\uEA8B\uC241\x03\x0Ek\x04\x02" +
+		"\x03\uC91D\uCABA\u058D\uAFBA\u4F53\u0607\uEA8B\uC241\x03\x14k\x04\x02" +
 		"\t\x02\x04\x03\t\x03\x04\x04\t\x04\x04\x05\t\x05\x04\x06\t\x06\x04\x07" +
 		"\t\x07\x04\b\t\b\x04\t\t\t\x04\n\t\n\x04\v\t\v\x04\f\t\f\x03\x02\x03\x02" +
 		"\x05\x02\x1B\n\x02\x03\x02\x03\x02\x03\x03\x06\x03 \n\x03\r\x03\x0E\x03" +
@@ -596,36 +603,36 @@ export class QueryParser extends Parser {
 		"\x03\b\x07\bT\n\b\f\b\x0E\bW\v\b\x03\b\x05\bZ\n\b\x03\b\x03\b\x03\t\x03" +
 		"\t\x03\t\x03\n\x03\n\x05\nc\n\n\x03\v\x03\v\x03\f\x03\f\x05\fi\n\f\x03" +
 		"\f\x02\x02\x02\r\x02\x02\x04\x02\x06\x02\b\x02\n\x02\f\x02\x0E\x02\x10" +
-		"\x02\x12\x02\x14\x02\x16\x02\x02\x03\x05\x02\x03\x03\x06\v\x0E\x0E\x02" +
-		"m\x02\x18\x03\x02\x02\x02\x04\x1F\x03\x02\x02\x02\x063\x03\x02\x02\x02" +
+		"\x02\x12\x02\x14\x02\x16\x02\x02\x03\x05\x02\x03\x05\b\r\x10\x14\x02m" +
+		"\x02\x18\x03\x02\x02\x02\x04\x1F\x03\x02\x02\x02\x063\x03\x02\x02\x02" +
 		"\b6\x03\x02\x02\x02\n:\x03\x02\x02\x02\f=\x03\x02\x02\x02\x0EM\x03\x02" +
 		"\x02\x02\x10]\x03\x02\x02\x02\x12`\x03\x02\x02\x02\x14d\x03\x02\x02\x02" +
-		"\x16f\x03\x02\x02\x02\x18\x1A\x05\x04\x03\x02\x19\x1B\x07\f\x02\x02\x1A" +
-		"\x19\x03\x02\x02\x02\x1A\x1B\x03\x02\x02\x02\x1B\x1C\x03\x02\x02\x02\x1C" +
-		"\x1D\x07\x02\x02\x03\x1D\x03\x03\x02\x02\x02\x1E \x05\b\x05\x02\x1F\x1E" +
-		"\x03\x02\x02\x02 !\x03\x02\x02\x02!\x1F\x03\x02\x02\x02!\"\x03\x02\x02" +
-		"\x02\",\x03\x02\x02\x02#\'\x05\x06\x04\x02$&\x05\b\x05\x02%$\x03\x02\x02" +
-		"\x02&)\x03\x02\x02\x02\'%\x03\x02\x02\x02\'(\x03\x02\x02\x02(+\x03\x02" +
-		"\x02\x02)\'\x03\x02\x02\x02*#\x03\x02\x02\x02+.\x03\x02\x02\x02,*\x03" +
-		"\x02\x02\x02,-\x03\x02\x02\x02-\x05\x03\x02\x02\x02.,\x03\x02\x02\x02" +
-		"/4\x05\f\x07\x0204\x05\x0E\b\x0214\x05\n\x06\x0224\x05\x10\t\x023/\x03" +
-		"\x02\x02\x0230\x03\x02\x02\x0231\x03\x02\x02\x0232\x03\x02\x02\x024\x07" +
-		"\x03\x02\x02\x0257\t\x02\x02\x0265\x03\x02\x02\x0278\x03\x02\x02\x028" +
-		"6\x03\x02\x02\x0289\x03\x02\x02\x029\t\x03\x02\x02\x02:;\x07\x04\x02\x02" +
-		";<\x05\x12\n\x02<\v\x03\x02\x02\x02=>\x07\x04\x02\x02>?\x05\x14\v\x02" +
-		"?@\x07\x07\x02\x02@E\x05\x16\f\x02AB\x07\x06\x02\x02BD\x05\x16\f\x02C" +
-		"A\x03\x02\x02\x02DG\x03\x02\x02\x02EC\x03\x02\x02\x02EF\x03\x02\x02\x02" +
-		"FI\x03\x02\x02\x02GE\x03\x02\x02\x02HJ\x07\x06\x02\x02IH\x03\x02\x02\x02" +
-		"IJ\x03\x02\x02\x02JK\x03\x02\x02\x02KL\x07\b\x02\x02L\r\x03\x02\x02\x02" +
-		"MN\x07\x05\x02\x02NO\x05\x14\v\x02OP\x07\x07\x02\x02PU\x05\x16\f\x02Q" +
-		"R\x07\x06\x02\x02RT\x05\x16\f\x02SQ\x03\x02\x02\x02TW\x03\x02\x02\x02" +
-		"US\x03\x02\x02\x02UV\x03\x02\x02\x02VY\x03\x02\x02\x02WU\x03\x02\x02\x02" +
-		"XZ\x07\x06\x02\x02YX\x03\x02\x02\x02YZ\x03\x02\x02\x02Z[\x03\x02\x02\x02" +
-		"[\\\x07\b\x02\x02\\\x0F\x03\x02\x02\x02]^\x07\x05\x02\x02^_\x05\x12\n" +
-		"\x02_\x11\x03\x02\x02\x02`b\x07\x03\x02\x02ac\x07\n\x02\x02ba\x03\x02" +
-		"\x02\x02bc\x03\x02\x02\x02c\x13\x03\x02\x02\x02de\x07\x03\x02\x02e\x15" +
-		"\x03\x02\x02\x02fh\x07\x03\x02\x02gi\x07\n\x02\x02hg\x03\x02\x02\x02h" +
-		"i\x03\x02\x02\x02i\x17\x03\x02\x02\x02\x0E\x1A!\',38EIUYbh";
+		"\x16f\x03\x02\x02\x02\x18\x1A\x05\x04\x03\x02\x19\x1B\x07\x0E\x02\x02" +
+		"\x1A\x19\x03\x02\x02\x02\x1A\x1B\x03\x02\x02\x02\x1B\x1C\x03\x02\x02\x02" +
+		"\x1C\x1D\x07\x02\x02\x03\x1D\x03\x03\x02\x02\x02\x1E \x05\b\x05\x02\x1F" +
+		"\x1E\x03\x02\x02\x02 !\x03\x02\x02\x02!\x1F\x03\x02\x02\x02!\"\x03\x02" +
+		"\x02\x02\",\x03\x02\x02\x02#\'\x05\x06\x04\x02$&\x05\b\x05\x02%$\x03\x02" +
+		"\x02\x02&)\x03\x02\x02\x02\'%\x03\x02\x02\x02\'(\x03\x02\x02\x02(+\x03" +
+		"\x02\x02\x02)\'\x03\x02\x02\x02*#\x03\x02\x02\x02+.\x03\x02\x02\x02,*" +
+		"\x03\x02\x02\x02,-\x03\x02\x02\x02-\x05\x03\x02\x02\x02.,\x03\x02\x02" +
+		"\x02/4\x05\f\x07\x0204\x05\x0E\b\x0214\x05\n\x06\x0224\x05\x10\t\x023" +
+		"/\x03\x02\x02\x0230\x03\x02\x02\x0231\x03\x02\x02\x0232\x03\x02\x02\x02" +
+		"4\x07\x03\x02\x02\x0257\t\x02\x02\x0265\x03\x02\x02\x0278\x03\x02\x02" +
+		"\x0286\x03\x02\x02\x0289\x03\x02\x02\x029\t\x03\x02\x02\x02:;\x07\x06" +
+		"\x02\x02;<\x05\x12\n\x02<\v\x03\x02\x02\x02=>\x07\x06\x02\x02>?\x05\x14" +
+		"\v\x02?@\x07\t\x02\x02@E\x05\x16\f\x02AB\x07\b\x02\x02BD\x05\x16\f\x02" +
+		"CA\x03\x02\x02\x02DG\x03\x02\x02\x02EC\x03\x02\x02\x02EF\x03\x02\x02\x02" +
+		"FI\x03\x02\x02\x02GE\x03\x02\x02\x02HJ\x07\b\x02\x02IH\x03\x02\x02\x02" +
+		"IJ\x03\x02\x02\x02JK\x03\x02\x02\x02KL\x07\n\x02\x02L\r\x03\x02\x02\x02" +
+		"MN\x07\x07\x02\x02NO\x05\x14\v\x02OP\x07\t\x02\x02PU\x05\x16\f\x02QR\x07" +
+		"\b\x02\x02RT\x05\x16\f\x02SQ\x03\x02\x02\x02TW\x03\x02\x02\x02US\x03\x02" +
+		"\x02\x02UV\x03\x02\x02\x02VY\x03\x02\x02\x02WU\x03\x02\x02\x02XZ\x07\b" +
+		"\x02\x02YX\x03\x02\x02\x02YZ\x03\x02\x02\x02Z[\x03\x02\x02\x02[\\\x07" +
+		"\n\x02\x02\\\x0F\x03\x02\x02\x02]^\x07\x07\x02\x02^_\x05\x12\n\x02_\x11" +
+		"\x03\x02\x02\x02`b\x07\x03\x02\x02ac\x07\f\x02\x02ba\x03\x02\x02\x02b" +
+		"c\x03\x02\x02\x02c\x13\x03\x02\x02\x02de\x07\x03\x02\x02e\x15\x03\x02" +
+		"\x02\x02fh\x07\x03\x02\x02gi\x07\f\x02\x02hg\x03\x02\x02\x02hi\x03\x02" +
+		"\x02\x02i\x17\x03\x02\x02\x02\x0E\x1A!\',38EIUYbh";
 	public static __ATN: ATN;
 	public static get _ATN(): ATN {
 		if (!QueryParser.__ATN) {
@@ -830,6 +837,60 @@ export class IgnoredContext extends ParserRuleContext {
 			return this.getTokens(QueryParser.REQUIRED_MARK);
 		} else {
 			return this.getToken(QueryParser.REQUIRED_MARK, i);
+		}
+	}
+	public LINE_COMMENT(): TerminalNode[];
+	public LINE_COMMENT(i: number): TerminalNode;
+	public LINE_COMMENT(i?: number): TerminalNode | TerminalNode[] {
+		if (i === undefined) {
+			return this.getTokens(QueryParser.LINE_COMMENT);
+		} else {
+			return this.getToken(QueryParser.LINE_COMMENT, i);
+		}
+	}
+	public OPEN_COMMENT(): TerminalNode[];
+	public OPEN_COMMENT(i: number): TerminalNode;
+	public OPEN_COMMENT(i?: number): TerminalNode | TerminalNode[] {
+		if (i === undefined) {
+			return this.getTokens(QueryParser.OPEN_COMMENT);
+		} else {
+			return this.getToken(QueryParser.OPEN_COMMENT, i);
+		}
+	}
+	public NESTED_OPEN_COMMENT(): TerminalNode[];
+	public NESTED_OPEN_COMMENT(i: number): TerminalNode;
+	public NESTED_OPEN_COMMENT(i?: number): TerminalNode | TerminalNode[] {
+		if (i === undefined) {
+			return this.getTokens(QueryParser.NESTED_OPEN_COMMENT);
+		} else {
+			return this.getToken(QueryParser.NESTED_OPEN_COMMENT, i);
+		}
+	}
+	public COMMENT_CLOSE(): TerminalNode[];
+	public COMMENT_CLOSE(i: number): TerminalNode;
+	public COMMENT_CLOSE(i?: number): TerminalNode | TerminalNode[] {
+		if (i === undefined) {
+			return this.getTokens(QueryParser.COMMENT_CLOSE);
+		} else {
+			return this.getToken(QueryParser.COMMENT_CLOSE, i);
+		}
+	}
+	public NESTED_CLOSE_COMMENT(): TerminalNode[];
+	public NESTED_CLOSE_COMMENT(i: number): TerminalNode;
+	public NESTED_CLOSE_COMMENT(i?: number): TerminalNode | TerminalNode[] {
+		if (i === undefined) {
+			return this.getTokens(QueryParser.NESTED_CLOSE_COMMENT);
+		} else {
+			return this.getToken(QueryParser.NESTED_CLOSE_COMMENT, i);
+		}
+	}
+	public COMMENT_TEXT(): TerminalNode[];
+	public COMMENT_TEXT(i: number): TerminalNode;
+	public COMMENT_TEXT(i?: number): TerminalNode | TerminalNode[] {
+		if (i === undefined) {
+			return this.getTokens(QueryParser.COMMENT_TEXT);
+		} else {
+			return this.getToken(QueryParser.COMMENT_TEXT, i);
 		}
 	}
 	constructor(parent: ParserRuleContext | undefined, invokingState: number) {
