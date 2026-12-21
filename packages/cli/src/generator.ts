@@ -16,7 +16,10 @@ import {
 import { camelCase, pascalCase } from 'change-case';
 import path from 'path';
 import { ParsedConfig, TransformConfig } from './config.js';
-import { parseCode as parseTypescriptFile } from './parseTypescript.js';
+import {
+  loadDefaultTypeScriptParser,
+  parseCode as parseTypescriptFile,
+} from './parseTypescript.js';
 import { TypeAllocator, TypeDefinitions, TypeScope } from './types.js';
 import { IQueryTypes } from '@pgtyped/query/lib/actions.js';
 
@@ -320,6 +323,9 @@ export async function generateTypedecsFromFile(
   const interfacePrefix = config.hungarianNotation ? 'I' : '';
   const typeSource: TypeSource = (query) => getTypes(query, connection);
 
+  if (transform.mode !== 'sql') {
+    await loadDefaultTypeScriptParser();
+  }
   const { queries, events } =
     transform.mode === 'sql'
       ? parseSQLFile(contents)

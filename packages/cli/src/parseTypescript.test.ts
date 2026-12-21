@@ -1,8 +1,12 @@
-import { createRequire } from 'module';
 import { TransformConfig } from './config.js';
-import { loadTypeScriptParser, parseCode } from './parseTypescript.js';
+import {
+  loadDefaultTypeScriptParser,
+  loadTypeScriptParser,
+  parseCode,
+  TypeScriptParser,
+} from './parseTypescript.js';
 
-const require = createRequire(import.meta.url);
+beforeAll(loadDefaultTypeScriptParser);
 
 test('parser finds string template in correct file', () => {
   const fileContent = `
@@ -32,13 +36,17 @@ test('parser finds string template in incorrect file', () => {
 
 describe('TypeScript 7', () => {
   // `typescript-7` is TypeScript 7 installed under an alias, next to the TypeScript 5 the repo builds with
-  const classic = loadTypeScriptParser();
-  const native = loadTypeScriptParser((id) =>
-    require(id.replace(/^typescript(?=\/|$)/, 'typescript-7')),
-  );
+  let classic: TypeScriptParser;
+  let native: TypeScriptParser;
+  beforeAll(async () => {
+    classic = await loadTypeScriptParser();
+    native = await loadTypeScriptParser(
+      (id) => import(id.replace(/^typescript(?=\/|$)/, 'typescript-7')),
+    );
+  });
 
-  test('the default parser uses the TypeScript compiler API', () => {
-    expect(require('typescript').version).toMatch(/^5\./);
+  test('the default parser uses the TypeScript compiler API', async () => {
+    expect((await import('typescript')).version).toMatch(/^5\./);
   });
 
   const files: [string, string, TransformConfig | undefined][] = [

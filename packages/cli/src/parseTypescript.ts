@@ -1,8 +1,5 @@
 import { ParseEvent, parseTSQuery, TSQueryAST } from '@pgtyped/parser';
-import { createRequire } from 'module';
 import { TransformConfig } from './config.js';
-
-const require = createRequire(import.meta.url);
 
 /**
  * The parts of a syntax tree node the parser reads. TypeScript 3.1 to 6 (the
@@ -43,10 +40,12 @@ export interface TypeScriptParser {
  * its version there: its parser is the native compiler, reached through the
  * synchronous API in `typescript/sync`, whose nodes have the same methods.
  */
-export function loadTypeScriptParser(
-  load: (id: string) => any = require,
-): TypeScriptParser {
-  const ts = load('typescript');
+export async function loadTypeScriptParser(
+  load: (id: string) => Promise<any> = (id) => import(id),
+): Promise<TypeScriptParser> {
+  const module = await load('typescript');
+  // TypeScript 3.1 to 6 are CommonJS: their API is the default export
+  const ts = module.default ?? module;
   if (typeof ts.createSourceFile === 'function') {
     return {
       syntaxKind: ts.SyntaxKind,
@@ -65,18 +64,10 @@ export function loadTypeScriptParser(
     };
   }
 
-  let sync: { API: new () => any };
-  let ast: { SyntaxKind: TypeScriptParser['syntaxKind'] };
-  try {
-    sync = load('typescript/sync');
-    ast = load('typescript/ast');
-  } catch (error) {
-    throw new Error(
-      `pgtyped could not load the API of TypeScript ${ts.version}. ` +
-        'TypeScript 7 support needs Node.js 20.19 or 22.12 and later, ' +
-        `which can require() ES modules. ${String(error)}`,
-    );
-  }
+  const sync: { API: new () => any } = await load('typescript/sync');
+  const ast: { SyntaxKind: TypeScriptParser['syntaxKind'] } = await load(
+    'typescript/ast',
+  );
   // One compiler process per thread, started on first use. It exits with
   // the thread.
   let api: any;
@@ -99,6 +90,11 @@ export function loadTypeScriptParser(
 
 let defaultParser: TypeScriptParser | undefined;
 
+/** Loads the installed TypeScript. Call it once before `parseCode`. */
+export async function loadDefaultTypeScriptParser(): Promise<TypeScriptParser> {
+  return (defaultParser ??= await loadTypeScriptParser());
+}
+
 interface INode {
   queryName: string;
   queryText: string;
@@ -109,7 +105,7 @@ export type TSParseResult = { queries: TSQueryAST[]; events: ParseEvent[] };
 export function parseFile(
   sourceFile: TSNode,
   transformConfig: TransformConfig | undefined,
-  parser: TypeScriptParser = (defaultParser ??= loadTypeScriptParser()),
+  parser: TypeScriptParser,
 ): TSParseResult {
   const { syntaxKind } = parser;
   const foundNodes: INode[] = [];
@@ -170,8 +166,13 @@ export const parseCode = (
   fileContent: string,
   fileName = 'unnamed.ts',
   transformConfig?: TransformConfig,
-  parser: TypeScriptParser = (defaultParser ??= loadTypeScriptParser()),
-) =>
-  parser.withSourceFile(fileName, fileContent, (sourceFile) =>
-    parseFile(sourceFile, transformConfig, parser),
+  parser: TypeScriptParser | undefined = defaultParser,
+): TSParseResult => {
+  if (!parser) {
+    throw new Error('Call loadDefaultTypeScriptParser() before parseCode()');
+  }
+  const loaded = parser;
+  return loaded.withSourceFile(fileName, fileContent, (sourceFile) =>
+    parseFile(sourceFile, transformConfig, loaded),
   );
+};
