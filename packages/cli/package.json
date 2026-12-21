@@ -59,6 +59,6 @@
     "@types/yargs": "17.0.35"
   },
   "peerDependencies": {
-    "typescript": ">=3.1 <7"
+    "typescript": ">=3.1 <8"
   }
 }

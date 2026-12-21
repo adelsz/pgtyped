@@ -11,10 +11,15 @@ import {
   ProcessingMode,
   queryToTypeDeclarations,
 } from './generator.js';
-import { parseCode as parseTypeScriptFile } from './parseTypescript.js';
+import {
+  loadDefaultTypeScriptParser,
+  parseCode as parseTypeScriptFile,
+} from './parseTypescript.js';
 import { TypeAllocator, TypeMapping, TypeScope } from './types.js';
 
 const partialConfig = { hungarianNotation: true } as ParsedConfig;
+
+beforeAll(loadDefaultTypeScriptParser);
 
 function parsedQuery(
   mode: ProcessingMode,
