@@ -1,6 +1,7 @@
 import chokidar from 'chokidar';
 import fs from 'fs-extra';
 import { globSync } from 'glob';
+import { minimatch } from 'minimatch';
 import path from 'path';
 import { ParsedConfig, TSTypedSQLTagTransformConfig } from './config.js';
 import {
@@ -34,6 +35,16 @@ export class TypedSqlTagTransformer {
     this.fullFileName = path.relative(process.cwd(), this.localFileName);
   }
 
+  private isQueryFile(fileName: string) {
+    return (
+      path.resolve(fileName) !== path.resolve(this.localFileName) &&
+      minimatch(
+        path.relative(this.config.srcDir, fileName),
+        `**/${this.transform.include}`,
+      )
+    );
+  }
+
   private async watch() {
     let initialized = false;
 
@@ -47,9 +58,10 @@ export class TypedSqlTagTransformer {
     };
 
     chokidar
-      .watch(this.includePattern, {
+      .watch(this.config.srcDir, {
         persistent: true,
-        ignored: this.localFileName,
+        ignored: (fileName, stats) =>
+          !!stats?.isFile() && !this.isQueryFile(fileName),
       })
       .on('add', cb)
       .on('change', cb)
