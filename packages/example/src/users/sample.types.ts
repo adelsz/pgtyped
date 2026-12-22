@@ -23,6 +23,23 @@ export interface IGetUsersWithCommentsQuery {
   result: IGetUsersWithCommentsResult;
 }
 
+/** 'GetUsersExcept' parameters type */
+export interface IGetUsersExceptParams {
+  excludedUserId?: number | null | void;
+}
+
+/** 'GetUsersExcept' return type */
+export interface IGetUsersExceptResult {
+  id: number;
+  user_name: string;
+}
+
+/** 'GetUsersExcept' query type */
+export interface IGetUsersExceptQuery {
+  params: IGetUsersExceptParams;
+  result: IGetUsersExceptResult;
+}
+
 /** 'SelectExistsQuery' parameters type */
 export type ISelectExistsQueryParams = void;
 
