@@ -27,7 +27,7 @@ import {
   sendNotifications,
   thresholdFrogs,
 } from './notifications/notifications.queries.js';
-import { getUsersWithComment } from './users/sample.js';
+import { getUsersExcept, getUsersWithComment } from './users/sample.js';
 import { Category } from './customTypes.js';
 import { sql } from './sql/index.js'
 
@@ -91,6 +91,11 @@ test('select query with date type override (TS)', async () => {
   const comments = await getUsersWithComment(0, client);
   const dateAsString: string = comments.registration_date;
   expect(typeof dateAsString).toBe('string');
+});
+
+test('comments, strings and != in a TS query', async () => {
+  const users = await getUsersExcept(1, client);
+  expect(users.map((u) => u.id)).toEqual([2, 3]);
 });
 
 test('select query with date type override (SQL)', async () => {
