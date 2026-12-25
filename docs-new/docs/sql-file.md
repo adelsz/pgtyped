@@ -211,3 +211,25 @@ export interface IGetUsersAndTheirNamesResult {
 We will be adding more annotation tags and expansion types in the future.  
 If you have an idea for a new expansion type, or a new annotation tag, please submit an issue for that so we can consider it.
 :::
+
+## Reading the source SQL
+
+The SQL of a generated query is available as `queryIR.statement`, for example to log which query was run and how long it took:
+
+```ts
+import { IDatabaseConnection, PreparedQuery } from '@pgtyped/runtime';
+
+async function runWithLogging<TParams, TResult>(
+  query: PreparedQuery<TParams, TResult>,
+  params: TParams,
+  connection: IDatabaseConnection,
+): Promise<TResult[]> {
+  const start = Date.now();
+  const result = await query.run(params, connection);
+  console.log(`${query.queryIR.statement} took ${Date.now() - start}ms`);
+  return result;
+}
+```
+
+This is the source SQL, before parameters are expanded: it contains `:id`, not `$1`.
+For queries written in TS files, see [SQL-in-TS](ts-file#reading-the-source-sql).

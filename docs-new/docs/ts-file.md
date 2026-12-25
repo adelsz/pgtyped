@@ -145,3 +145,16 @@ INSERT INTO users (name, age) VALUES ($1, $2), ($3, $4) RETURNING id;
 | Object pick           | `$object(prop1, prop2)`      | `($1, $2)`                        |
 | Array spread          | `$$array`                    | `($1, $2, $3)`                    |
 | Array pick and spread | `$$objectArray(prop1, prop2)`| `($1, $2), ($3, $4), ($5, $6)`    |
+
+## Reading the source SQL
+
+The SQL of an `sql` query is available as `query.text`, for example to log which query was run and how long it took:
+
+```ts
+const start = Date.now();
+const result = await getUsersWithComments.run({ minCommentCount: 12 }, client);
+console.log(`${getUsersWithComments.query.text} took ${Date.now() - start}ms`);
+```
+
+This is the source SQL, before parameters are expanded: it contains `$minCommentCount`, not `$1`.
+For queries written in SQL files, see [Annotated SQL files](sql-file#reading-the-source-sql).
