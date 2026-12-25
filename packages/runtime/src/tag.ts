@@ -46,7 +46,11 @@ export class TaggedQuery<TTypePair extends { params: any; result: any }> {
     dbConnection: IDatabaseConnection,
   ) => ICursor<Array<TTypePair['result']>>;
 
-  private readonly query: TSQueryAST;
+  /**
+   * The parsed query. `query.text` is the source SQL, before parameters are
+   * expanded (it still contains `$id`, not `$1`).
+   */
+  public readonly query: TSQueryAST;
 
   constructor(query: TSQueryAST) {
     this.query = query;
@@ -108,7 +112,11 @@ export class PreparedQuery<TParamType, TResultType> {
     dbConnection: IDatabaseConnection,
   ) => ICursor<Array<TResultType>>;
 
-  private readonly queryIR: SQLQueryIR;
+  /**
+   * The parsed query. `queryIR.statement` is the source SQL, before parameters
+   * are expanded (it still contains `:id`, not `$1`).
+   */
+  public readonly queryIR: SQLQueryIR;
 
   constructor(queryIR: SQLQueryIR) {
     this.queryIR = queryIR;
