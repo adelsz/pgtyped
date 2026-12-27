@@ -18,11 +18,14 @@ Here `dbConnection` is any object that satisifies the `IDatabaseConnection` inte
 
 ```
 interface IDatabaseConnection {
-  query: (query: string, bindings: any[]) => Promise<{ rows: any[] }>;
+  query: (query: string, bindings: any[]) => Promise<{ rows: any[]; rowCount: number | null }>;
 }
 ```
 
 This is usually the `client` object created with [node-postgres](https://github.com/brianc/node-postgres), but can be any other connection of your choice.
+
+For queries generated from SQL files, `PreparedQuery.runWithCounts` returns the rows in `result` and the driver's count in `rowCount`.
+When PostgreSQL reports no count (for example, for `BEGIN`), `rowCount` is `null`. A count of zero stays `0`.
 
 This package is part of the pgtyped project.  
 Refer to [README](https://github.com/adelsz/pgtyped) for details.
