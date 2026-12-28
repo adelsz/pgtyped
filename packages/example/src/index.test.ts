@@ -27,7 +27,7 @@ import {
   sendNotifications,
   thresholdFrogs,
 } from './notifications/notifications.queries.js';
-import { getUsersWithComment } from './users/sample.js';
+import { getUsersWithComment, selectExistsQuery } from './users/sample.js';
 import { Category } from './customTypes.js';
 import { sql } from './sql/index.js'
 
@@ -236,4 +236,16 @@ test('select query with a bigint field', async () => {
 test('ts-implicit mode query', async () => {
   const books = await sql(`SELECT * FROM books WHERE id = $id`).run({id: 1}, client);
   expect(books).toMatchSnapshot();
+});
+
+test('read the source SQL of a query from an SQL file, testing #292', () => {
+  expect(findBookById.queryIR.statement).toBe(
+    'SELECT * FROM books WHERE id = :id',
+  );
+});
+
+test('read the source SQL of an SQL-in-TS query, testing #292', () => {
+  expect(selectExistsQuery.query.text).toBe(
+    'SELECT EXISTS ( SELECT 1 WHERE true ) AS "isTransactionExists"',
+  );
 });
