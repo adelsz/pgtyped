@@ -57,7 +57,7 @@ For a full list of options, see the [Configuration file format](#configuration-f
       "emitTemplate": "{{dir}}/{{name}}.types.ts" // File name template to save generated files
     }
   ],
-  "srcDir": "./src/", // Directory to scan or watch for query files
+  "srcDir": "./src/", // Relative to the directory where you run pgtyped
   "failOnError": false, // Whether to fail on a file processing error and abort generation (can be omitted - default is false)
   "camelCaseColumnNames": false, // convert to camelCase column names of result interface
   "nonEmptyArrayParams": false, // Whether the type for an array parameter should exclude empty arrays
@@ -88,7 +88,7 @@ Configuration file can be also be written in CommonJS format and default exporte
 | Name                    | Type                     | Description                                                                                                                                                                |
 |-------------------------|--------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `transforms`            | `Transform[]`            | An array of transforms to apply to the files.                                                                                                                              |
-| `srcDir`                | `string`                 | Directory to scan or watch for query files.                                                                                                                                |
+| `srcDir`                | `string`                 | Directory to scan or watch for query files. Relative paths start in the working directory where you run `pgtyped`.                                                         |
 | `db`                    | `DatabaseConfig`         | A database config.                                                                                                                                                         |
 | `failOnError?`          | `boolean`                | Whether to fail on a file processing error and abort generation. **Default:** `false`                                                                                      |
 | `dbUrl?`                | `string`                 | A connection string to the database. Example: `postgres://user:password@host/database`. Overrides (merged) with `db` config.                                               |
@@ -98,6 +98,9 @@ Configuration file can be also be written in CommonJS format and default exporte
 | `maxWorkerThreads`      | `number`                 | The maximum number of worker threads to use for type generation. **The default is based on the number of available CPUs.**                                                 | 
 
 Fields marked with `?` are optional.
+
+For example, if you run `pgtyped -c config/pgtyped.json` from the project root,
+`"srcDir": "./src/"` scans `<project root>/src/` even though the configuration file is in `config/`.
 
 #### Transform
 

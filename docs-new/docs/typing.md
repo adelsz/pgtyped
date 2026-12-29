@@ -53,7 +53,23 @@ You can also specify imported types from your project or from another npm packag
 }
 ```
 
-All relative paths must be relative to the root of your project.
+For paths starting with `./` or `../`, start from the directory where you run `pgtyped`.
+PgTyped rewrites the import path relative to each generated file.
+For example, the following override shares a type from `src/db/common.ts` when you run `pgtyped` from the project root.
+
+```json
+{
+  "typesOverrides": {
+    "lobby_status": "./src/db/common.js#LobbyStatus"
+  }
+}
+```
+
+In `src/db/lobbies.queries.ts` this generates `import type { LobbyStatus } from './common.js';`.
+In `src/db/admin/lobbies.queries.ts` the same override imports from `../common.js`.
+
+If you use a TypeScript path alias such as `@src/db/common.js#LobbyStatus`, PgTyped keeps `@src/db/common.js` unchanged.
+Make sure consumers of the generated declarations can resolve the alias too.
 
 ### Different types for parameters and return type
 
