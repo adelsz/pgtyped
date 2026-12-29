@@ -11,7 +11,7 @@ export interface IDatabaseConnection {
   query: (
     query: string,
     bindings: any[],
-  ) => Promise<{ rows: any[]; rowCount: number }>;
+  ) => Promise<{ rows: any[]; rowCount: number | null }>;
   stream?: (query: string, bindings: any[]) => ICursor<any[]>;
 }
 
@@ -98,10 +98,11 @@ export class PreparedQuery<TParamType, TResultType> {
     dbConnection: IDatabaseConnection,
   ) => Promise<Array<TResultType>>;
 
+  /** The row count is null when PostgreSQL reports no count for the command. */
   public runWithCounts: (
     params: TParamType,
     dbConnection: IDatabaseConnection,
-  ) => Promise<{ result: Array<TResultType>; rowCount: number }>;
+  ) => Promise<{ result: Array<TResultType>; rowCount: number | null }>;
 
   public stream: (
     params: TParamType,
