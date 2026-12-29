@@ -145,3 +145,17 @@ INSERT INTO users (name, age) VALUES ($1, $2), ($3, $4) RETURNING id;
 | Object pick           | `$object(prop1, prop2)`      | `($1, $2)`                        |
 | Array spread          | `$$array`                    | `($1, $2, $3)`                    |
 | Array pick and spread | `$$objectArray(prop1, prop2)`| `($1, $2), ($3, $4), ($5, $6)`    |
+
+## Comments, strings and quoted names
+
+Parameters are only read in SQL code. Inside `-- line` and `/* block */` comments, `'strings'` (including `E'...'` strings with backslash escapes), `"quoted identifiers"` and dollar-quoted strings (`$$...$$`, `$tag$...$tag$`), a `$name` is ordinary text, and so are apostrophes and semicolons:
+
+```ts
+const getActiveUsers = sql<IGetActiveUsersQuery>`
+  SELECT id, name AS "name!"
+  FROM users
+  -- the user's own rows; $role is not a parameter here
+  WHERE role = $role AND status != 'it''s disabled'`;
+```
+
+`$$` directly followed by a name is an array spread; any other `$$` starts a dollar-quoted string. After a parameter, `!=` and `!~` are operators, while a `!` on its own marks the parameter as required.
