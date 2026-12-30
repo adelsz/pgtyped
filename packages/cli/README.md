@@ -48,7 +48,7 @@ Config file format (`config.json`):
       "emitTemplate": "{{dir}}/{{name}}.types.ts" // File name template to save generated files
     }
   ],
-  "srcDir": "./src/", // Directory to scan or watch for query files
+  "srcDir": "./src/", // Directory to scan or watch, relative to where you run pgtyped
   "failOnError": false, // Whether to fail on a file processing error and abort generation (can be omitted - default is false)
   "camelCaseColumnNames": false, // convert to camelCase column names of result interface
   "db": {
