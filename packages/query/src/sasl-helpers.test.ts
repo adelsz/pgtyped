@@ -81,3 +81,23 @@ test(
 test('checkServerFinalMessage does not throw an error when it should suppose to work', () => {
   expect(() => checkServerFinalMessage('v=abcd', 'abcd')).not.toThrow();
 });
+
+// HMAC-SHA256 zero-pads keys shorter than its 64-byte block but hashes longer
+// ones, so a stray trailing NUL on the password only changes the proof once the
+// password reaches 64 bytes.  Nonces, salt and iteration count are taken from
+// the RFC 7677 example; the expected values were computed with node-postgres
+// (pg/lib/crypto/sasl.js) and cross-checked against Node's crypto.pbkdf2Sync.
+test('createClientSASLContinueResponse works with a 64-byte password', () => {
+  const { response, calculatedServerSignature } =
+    createClientSASLContinueResponse(
+      'x'.repeat(64),
+      'rOprNGfwEbeRWgbNEkqO',
+      'r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=4096',
+    );
+  expect(response).toEqual(
+    'c=biws,r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,p=TIkWI7fUjHduAg6vBHJcxCFSCQbfUm1I08tVX3nnUAA=',
+  );
+  expect(calculatedServerSignature).toEqual(
+    'UBxsabOuVe95cKr2usFRHJBUhFIwMW/C/RFBQSzY3Os=',
+  );
+});
