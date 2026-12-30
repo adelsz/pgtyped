@@ -1,7 +1,6 @@
 /**
  * SASL-helpers for authentication using SASL
  */
-import { cString } from '@pgtyped/wire';
 import crypto from 'crypto';
 
 export function createInitialSASLResponse(): {
@@ -26,7 +25,7 @@ export function createClientSASLContinueResponse(
     );
   }
 
-  const passwordBytes = cString(password);
+  const passwordBytes = Buffer.from(password, 'utf8');
 
   const saltBytes = Buffer.from(SASLContinueServerVariables.salt, 'base64');
   const saltedPassword = Hi(
