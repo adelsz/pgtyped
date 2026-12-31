@@ -333,7 +333,11 @@ export async function generateTypedecsFromFile(
 
   if (events.length > 0) {
     prettyPrintEvents(contents, events);
-    if (events.find((e) => 'critical' in e)) {
+    const parseError = events.find((event) => 'critical' in event);
+    if (parseError) {
+      if (config.failOnError) {
+        throw new Error(parseError.message.text);
+      }
       return {
         typedQueries,
         typeDefinitions: types.toTypeDefinitions(),
