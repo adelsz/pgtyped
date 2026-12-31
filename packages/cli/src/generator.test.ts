@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import { parseSQLFile, TSQueryAST } from '@pgtyped/parser';
 import { IQueryTypes } from '@pgtyped/query/lib/actions.js';
 import { ParameterTransform } from '@pgtyped/runtime';
@@ -6,6 +7,7 @@ import { ParsedConfig } from './config.js';
 import {
   escapeComment,
   generateInterface,
+  generateTypedecsFromFile,
   genTypedSQLOverloadFunctions,
   TSTypedQuery,
   ProcessingMode,
@@ -29,6 +31,40 @@ function parsedQuery(
     ? { mode, ast: parseSQLFile(queryString).queries[0] }
     : { mode, ast: parseTypeScriptFile(queryString).queries[0] };
 }
+
+describe('SQL file parse errors', () => {
+  beforeEach(() => {
+    jest.spyOn(console, 'log').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  function generate(failOnError: boolean) {
+    return generateTypedecsFromFile(
+      '/* @name GetBooks */\nSELECT * FROM books',
+      'books.sql',
+      undefined,
+      {
+        mode: 'sql',
+        include: '*.sql',
+        emitFileName: undefined,
+        emitTemplate: undefined,
+      },
+      new TypeAllocator(TypeMapping()),
+      { ...partialConfig, failOnError },
+    );
+  }
+
+  test('rejects a missing semicolon when failOnError is enabled', async () => {
+    await expect(generate(true)).rejects.toThrow("Parse error: missing ';'");
+  });
+
+  test('skips the file when failOnError is disabled', async () => {
+    await expect(generate(false)).resolves.toMatchObject({ typedQueries: [] });
+  });
+});
 
 describe('query-to-interface translation', () => {
   [ProcessingMode.SQL, ProcessingMode.TS].forEach((mode) => {
